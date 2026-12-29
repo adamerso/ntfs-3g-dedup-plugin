@@ -1,3 +1,123 @@
+# NTFS-3G Deduplication Plugin — Extended Recovery
+
+## What's this fork all about?
+
+This fork was born out of necessity, not as a theoretical
+exercise or a synthetic proof of concept.
+
+During a real-world migration of a Windows NTFS deduplicated
+volume under Linux, 112 files representing over 106 GiB of
+logical data could not be successfully transferred using
+the existing plugin.
+
+Rather than abandoning the migration, the underlying
+deduplication metadata and stream reconstruction logic
+were investigated, extended and tested against actual data.
+
+The result: **99.988% recovery coverage by bytes within
+the previously unreadable dataset.**
+
+## What has changed?
+
+- Extended support for deduplication reparse format 0x0103.
+- Parsing of nested FeRp, RbRp and DdRp structures.
+- Multi-segment data reconstruction.
+- Segment-aware file offset resolution.
+- Improved stream mapping and page boundary handling.
+- Support for large-file reads crossing the 4 GiB boundary.
+- Improved handling of malformed metadata and incomplete reads.
+
+## Real-world field validation
+
+Validation performed on December 29, 2026.
+
+| Metric | Result |
+|---|---:|
+| Previously unreadable files | 112 |
+| Previously unreadable data | 106.499 GiB |
+| Migrated files (size confirmed) | 98 |
+| Migrated data (size confirmed) | 106.486 GiB |
+| Remaining files | 14 |
+| Remaining data | 13.25 MiB |
+| Recovery coverage by bytes | **99.988%** |
+| Recovery coverage by file count | **87.500%** |
+
+### Independent integrity verification
+
+| Metric | Result |
+|---|---:|
+| ISO copies in the baseline dataset | 25 |
+| ISO copies matching external checksums | 17 |
+| Independently checksum-verified data | **51.300 GiB** |
+| Publisher-reference matches | 4 |
+| Checksum mismatches | **0** |
+| Missing reference checksums | 8 |
+
+The checksum-verified dataset includes Microsoft Windows,
+Windows Server, VMware ESXi, Proxmox VE, Fedora, Xubuntu,
+Android-x86, OmniOS and recovery environments.
+
+Both SHA-256 and SHA-1 reference checksums were used,
+depending on their availability.
+
+See the [field validation report](docs/field-validation/20261229/public/README.md)
+for detailed statistics, methodology and evidence.
+
+## Engineering and regression testing
+
+The implementation was tested with AddressSanitizer (ASan)
+and UndefinedBehaviorSanitizer (UBSan).
+
+Test coverage includes:
+
+- Single-segment and multi-segment metadata.
+- Segment boundary transitions.
+- Large-file offsets exceeding 4 GiB.
+- Stream mapping and page boundaries.
+- Partial final pages and EOF.
+- Malformed metadata.
+- Simulated I/O failures.
+
+Full sequential reads were also performed against actual
+deduplicated files, including a Windows Server 2022 ISO
+exceeding 4 GiB.
+
+## Known limitations
+
+Fourteen files remain unresolved and require further
+investigation.
+
+The reported recovery coverage is specific to the tested
+dataset and is not a universal recovery guarantee.
+
+Successful migration was established through source removal
+and matching destination file sizes. Independent content
+integrity verification was performed on the ISO subset.
+
+Not all external reference checksums originate directly
+from software publishers.
+
+## Project goals
+
+- Improve NTFS deduplication interoperability under Linux.
+- Extend support for real-world deduplication metadata.
+- Recover data without requiring a running Windows Server
+  installation.
+- Develop reproducible regression tests.
+- Contribute improvements back to the upstream project.
+
+## Upstream and acknowledgements
+
+This project builds upon the work of the original
+ntfs-3g-dedup-plugin authors and contributors.
+
+Upstream repository:
+https://github.com/smx-smx/ntfs-3g-dedup-plugin
+
+The original project documentation is preserved below.
+
+---
+
 # ntfs-3g-dedup-plugin
 
 Data deduplication is a feature which has been made available on Windows
