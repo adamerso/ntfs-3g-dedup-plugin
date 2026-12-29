@@ -211,7 +211,7 @@ def run(name, code, args):
     with tempfile.TemporaryDirectory() as d:
         src=Path(d)/f"{name}.c"; exe=Path(d)/name
         src.write_text(code)
-        subprocess.run([os.environ.get("CC","gcc"),"-std=gnu11","-g","-O1",
+        subprocess.run([os.environ.get("CC","gcc"),"-std=gnu11","-D_FILE_OFFSET_BITS=64","-g","-O1",
                         "-Wall","-Wextra","-Wno-unused-function","-Wno-unused-variable",
                         "-fsanitize=address,undefined","-fno-omit-frame-pointer","-no-pie",
                         str(src),"-o",str(exe)],check=True)
