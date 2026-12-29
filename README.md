@@ -84,7 +84,7 @@ exceeding 4 GiB.
 
 ## Known limitations
 
-All remaining files were identified as browser databases and logs,
+All remaining files were identified as Microsoft Edge databases and logs,
 search indexes, shader caches or web cache files. No ISO images,
 virtual machine files, user documents or archives remained within
 the migration scope.
